@@ -1,0 +1,1855 @@
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branded Fits - Look Good · Feel Good · Repeat</title>
+    <meta name="paystack-public-key" content="{{ paystack_public_key|tojson|forceescape }}">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Playfair Display for headers & Inter for body -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+</head>
+<body class="home-page min-h-screen flex flex-col justify-between selection:bg-brand-gold selection:text-white">
+
+    <!-- MAIN HEADER / NAVBAR -->
+    <header class="sticky top-0 z-40 bg-brand-cream/95 backdrop-blur-md border-b border-brand-border transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Mobile menu button -->
+                <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2 text-brand-dark focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+
+                <!-- BRAND LOGO -->
+                <div class="flex items-center cursor-pointer" onclick="navigateTo('home')">
+                    <div class="flex flex-col items-center">
+                        <div class="flex items-center space-x-2">
+                            <!-- Hanger Icon -->
+                            <div class="w-8 h-8 border-2 border-brand-dark rounded-full flex items-center justify-center bg-brand-sand">
+                                <i class="fa-solid fa-shirt text-brand-dark text-sm"></i>
+                            </div>
+                            <span class="text-2xl font-bold tracking-widest heading-serif text-brand-dark">BRANDED FITS</span>
+                        </div>
+                        <span class="text-[9px] tracking-[0.25em] text-brand-gold font-semibold uppercase -mt-1">Look Good · Feel Good · Repeat</span>
+                    </div>
+                </div>
+
+                <!-- DESKTOP NAVIGATION -->
+                <nav class="hidden md:flex space-x-8 text-sm font-medium">
+                    <button onclick="navigateTo('home')" id="nav-home" class="nav-link text-brand-dark hover:text-brand-gold py-2 transition-colors {% if initial_view|default('home') == 'home' %}active-nav{% endif %}">Home</button>
+                    <button onclick="navigateTo('shop')" id="nav-shop" class="nav-link text-brand-dark hover:text-brand-gold py-2 transition-colors">Shop</button>
+                    <button onclick="navigateTo('about')" id="nav-about" class="nav-link text-brand-dark hover:text-brand-gold py-2 transition-colors {% if initial_view == 'about' %}active-nav{% endif %}">About</button>
+                    <button onclick="navigateTo('contact')" id="nav-contact" class="nav-link text-brand-dark hover:text-brand-gold py-2 transition-colors {% if initial_view == 'contact' %}active-nav{% endif %}">Contact</button>
+                </nav>
+
+                <!-- ACTION ICONS -->
+                <div class="flex items-center space-x-5">
+                    <!-- Search Input Trigger -->
+                    <div class="relative hidden sm:block">
+                        <input type="text" id="searchInput" onkeyup="handleSearch(event)" placeholder="Search outfits..." class="w-36 md:w-48 bg-white border border-brand-border rounded-full py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:border-brand-gold transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-gray-400"></i>
+                    </div>
+
+                    <!-- Owner Dashboard -->
+                    <button onclick="navigateTo('admin')" aria-label="Owner Dashboard" title="Owner Dashboard" class="hidden md:block p-1 text-brand-dark hover:text-brand-gold transition-colors">
+                        <i class="fa-solid fa-user-gear text-xl"></i>
+                    </button>
+
+                    <!-- User Account -->
+                    <button onclick="navigateTo('orders')" aria-label="Open your account" class="p-1 text-brand-dark hover:text-brand-gold transition-colors">
+                        <i class="fa-regular fa-user text-xl"></i>
+                    </button>
+
+                    <!-- Wishlist -->
+                    <button onclick="navigateTo('wishlist')" aria-label="Open wishlist" class="relative p-1 text-brand-dark hover:text-brand-gold transition-colors">
+                        <i class="fa-regular fa-heart text-xl"></i>
+                        <span id="wishlistCount" class="absolute -top-1 -right-1 bg-brand-gold text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">3</span>
+                    </button>
+
+                    <!-- Cart Drawer Trigger -->
+                    <button onclick="navigateTo('cart')" class="relative p-1 text-brand-dark hover:text-brand-gold transition-colors">
+                        <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <span id="cartCount" class="absolute -top-1 -right-1 bg-brand-dark text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">2</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOBILE MENU DROPDOWN -->
+        <div id="mobileMenu" class="hidden md:hidden bg-brand-cream border-b border-brand-border px-4 pt-2 pb-4 space-y-2">
+            <div class="mb-3">
+                <input type="text" onkeyup="handleSearch(event)" placeholder="Search outfits..." class="w-full bg-white border border-brand-border rounded-lg py-2 px-3 text-sm">
+            </div>
+            <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-brand-sand font-medium">Home</button>
+            <button onclick="navigateTo('shop'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-brand-sand font-medium">Shop</button>
+            <button onclick="navigateTo('about'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-brand-sand font-medium">About</button>
+            <button onclick="navigateTo('contact'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-brand-sand font-medium">Contact</button>
+            <button onclick="navigateTo('admin'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-brand-sand text-brand-gold font-semibold">Owner Dashboard</button>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION BOX -->
+    <div id="toast" class="fixed top-24 right-5 z-50 hidden bg-brand-dark text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 toast-animate border border-brand-gold/30">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-brand-gold text-lg"></i>
+        <span id="toastMessage" class="text-sm font-medium">Item added to your cart</span>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER FOR SINGLE PAGE APPLICATION VIEWS -->
+    <main id="app" class="flex-grow">
+
+        <!-- ========================================== -->
+        <!-- 1. HOME PAGE VIEW                         -->
+        <!-- ========================================== -->
+        <section id="view-home" class="view-section {% if initial_view|default('home') != 'home' %}hidden{% endif %}">
+            <!-- Hero Banner -->
+            <div class="relative hero-banner py-16 md:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+                <div class="max-w-7xl mx-auto">
+                    <div class="home-hero-copy max-w-2xl mx-auto md:mx-0 space-y-6 text-center md:text-left">
+                        <span class="hero-badge inline-block text-xs uppercase tracking-widest font-bold">New Season Collection 2026</span>
+                        <h1 class="text-4xl md:text-6xl font-bold heading-serif text-white leading-tight">
+                            Trendy Outfits <br><span class="italic font-normal text-brand-gold">For Every Mood</span>
+                        </h1>
+                        <p class="hero-subtitle text-base md:text-lg max-w-md mx-auto md:mx-0">
+                            Quality styles. Affordable prices. Fast & reliable delivery across Ghana.
+                        </p>
+                        <div class="pt-2 flex flex-col sm:flex-row justify-center md:justify-start gap-4">
+                            <button onclick="navigateTo('shop')" class="hero-cta transition-colors duration-300 px-5 py-2.5 rounded-md font-semibold flex items-center justify-center gap-2">
+                                <span>Shop Collection Now</span>
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Value Propositions Bar -->
+            <div class="border-y border-brand-border bg-white py-8">
+                <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+                    <div class="flex items-center justify-center space-x-4 p-2">
+                        <div class="w-12 h-12 bg-brand-sand rounded-full flex items-center justify-center text-brand-gold text-xl">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-sm text-brand-dark">Secure Payments</h4>
+                            <p class="text-xs text-brand-grayMuted">MoMo & Ghanaian Banks</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center space-x-4 p-2">
+                        <div class="w-12 h-12 bg-brand-sand rounded-full flex items-center justify-center text-brand-gold text-xl">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-sm text-brand-dark">Fast Delivery</h4>
+                            <p class="text-xs text-brand-grayMuted">Nationwide Ghana Shipping</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center space-x-4 p-2">
+                        <div class="w-12 h-12 bg-brand-sand rounded-full flex items-center justify-center text-brand-gold text-xl">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-sm text-brand-dark">Easy Returns</h4>
+                            <p class="text-xs text-brand-grayMuted">Within 7 Days Support</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Collection -->
+            <div class="home-featured-panel max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <span class="text-xs font-bold text-brand-gold uppercase tracking-wider">Curated Styles</span>
+                        <h2 class="text-3xl font-bold heading-serif text-brand-dark mt-1">Featured Outfits</h2>
+                    </div>
+                    <button onclick="navigateTo('shop')" class="text-sm font-semibold text-brand-dark hover:text-brand-gold flex items-center space-x-1">
+                        <span>View All</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+                <!-- Featured Grid -->
+                <div id="featuredGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. SHOP / ALL OUTFITS VIEW                 -->
+        <!-- ========================================== -->
+        <section id="view-shop" class="view-section hidden py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-brand-border gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold heading-serif">All Outfits</h1>
+                    <p class="text-xs text-brand-grayMuted">Browse our latest fashionable apparel collection</p>
+                </div>
+                <!-- Sort Dropdown -->
+                <div class="flex items-center space-x-2">
+                    <label class="text-xs font-medium text-brand-grayMuted">Sort by:</label>
+                    <select id="sortSelect" onchange="applyFilters()" class="bg-white border border-brand-border text-xs rounded-lg p-2 font-medium focus:outline-none focus:border-brand-gold">
+                        <option value="newest">Newest First</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- SIDEBAR FILTERS -->
+                <aside class="space-y-6 bg-white p-5 rounded-2xl border border-brand-border h-fit">
+                    <div>
+                        <h3 class="font-bold text-sm text-brand-dark mb-3 uppercase tracking-wider">Categories</h3>
+                        <div class="space-y-2 text-sm text-brand-grayMuted" id="categoryFilters">
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-brand-dark">
+                                <input type="radio" name="category" value="all" checked onchange="applyFilters()" class="accent-brand-gold">
+                                <span>All Categories</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-brand-dark">
+                                <input type="radio" name="category" value="Office Trousers" onchange="applyFilters()" class="accent-brand-gold">
+                                <span>Office Trousers</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-brand-dark">
+                                <input type="radio" name="category" value="Jeans" onchange="applyFilters()" class="accent-brand-gold">
+                                <span>Jeans</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-brand-dark">
+                                <input type="radio" name="category" value="Caps" onchange="applyFilters()" class="accent-brand-gold">
+                                <span>Caps</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-brand-dark">
+                                <input type="radio" name="category" value="Shirts" onchange="applyFilters()" class="accent-brand-gold">
+                                <span>Shirts</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-brand-border pt-4">
+                        <h3 class="font-bold text-sm text-brand-dark mb-3 uppercase tracking-wider">Size</h3>
+                        <div class="flex flex-wrap gap-2" id="sizeFilters">
+                            <button onclick="toggleSizeFilter('XS', this)" class="size-btn w-9 h-9 rounded-lg border border-brand-border text-xs font-semibold hover:border-brand-gold transition-colors">XS</button>
+                            <button onclick="toggleSizeFilter('S', this)" class="size-btn w-9 h-9 rounded-lg border border-brand-border text-xs font-semibold hover:border-brand-gold transition-colors">S</button>
+                            <button onclick="toggleSizeFilter('M', this)" class="size-btn w-9 h-9 rounded-lg border border-brand-border text-xs font-semibold hover:border-brand-gold transition-colors">M</button>
+                            <button onclick="toggleSizeFilter('L', this)" class="size-btn w-9 h-9 rounded-lg border border-brand-border text-xs font-semibold hover:border-brand-gold transition-colors">L</button>
+                            <button onclick="toggleSizeFilter('XL', this)" class="size-btn w-9 h-9 rounded-lg border border-brand-border text-xs font-semibold hover:border-brand-gold transition-colors">XL</button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-brand-border pt-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-sm text-brand-dark uppercase tracking-wider">Max Price</h3>
+                            <span id="priceValue" class="text-xs font-bold text-brand-gold">GH₵ 400</span>
+                        </div>
+                        <input type="range" id="priceRange" min="50" max="400" step="10" value="400" oninput="updatePriceFilter(this.value)" class="w-full accent-brand-gold">
+                        <div class="flex justify-between text-[10px] text-brand-grayMuted mt-1">
+                            <span>GH₵ 50</span>
+                            <span>GH₵ 400</span>
+                        </div>
+                    </div>
+
+                    <button onclick="resetFilters()" class="w-full text-center text-xs font-semibold text-brand-gold hover:underline pt-2">
+                        Reset All Filters
+                    </button>
+                </aside>
+
+                <!-- SHOP PRODUCT GRID -->
+                <main class="md:col-span-3">
+                    <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-6">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. WISHLIST VIEW                           -->
+        <!-- ========================================== -->
+        <section id="view-wishlist" class="view-section hidden py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-6 flex justify-between items-center pb-4 border-b border-brand-border">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold heading-serif text-brand-dark">Your Wishlist</h1>
+                    <p class="text-xs text-brand-grayMuted">The outfits you love, all in one place</p>
+                </div>
+                <button onclick="navigateTo('shop')" class="text-sm font-semibold text-brand-dark hover:text-brand-gold flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                    <span>Continue Shopping</span>
+                </button>
+            </div>
+            <div id="wishlistGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-6"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. PRODUCT DETAIL PAGE VIEW                -->
+        <!-- ========================================== -->
+        <section id="view-product" class="view-section hidden py-10 max-w-6xl mx-auto px-4">
+            <button onclick="navigateTo('shop')" class="mb-6 inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-brand-grayMuted hover:text-brand-dark">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Shop</span>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 bg-white p-6 md:p-10 rounded-3xl border border-brand-border shadow-sm">
+                <!-- Gallery -->
+                <div class="space-y-4">
+                    <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-brand-sand border border-brand-border">
+                        <img id="detailImg" src="" alt="Product Detail" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="flex flex-col justify-between space-y-6">
+                    <div>
+                        <span id="detailCategory" class="text-xs uppercase tracking-widest text-brand-gold font-bold">Category</span>
+                        <h1 id="detailTitle" class="text-3xl font-bold heading-serif text-brand-dark mt-1">Product Title</h1>
+                        
+                        <div class="flex items-center space-x-3 mt-2">
+                            <span id="detailPrice" class="text-2xl font-bold text-brand-dark">GH₵ 0</span>
+                            <div class="flex items-center text-amber-400 text-xs space-x-1">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                                <span class="text-brand-grayMuted text-xs ml-1">(12 customer reviews)</span>
+                            </div>
+                        </div>
+
+                        <p id="detailDesc" class="text-sm text-brand-grayMuted mt-4 leading-relaxed">
+                            Crafted with high-quality, breathable fabric designed to give you a polished and comfortable fit for all casual and semi-formal occasions.
+                        </p>
+
+                        <!-- Size selection -->
+                        <div class="mt-6">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-brand-dark mb-2">Select Size</label>
+                            <div class="flex space-x-3" id="detailSizes">
+                                <button onclick="selectDetailSize('S', this)" class="detail-size-btn border border-brand-border rounded-lg w-10 h-10 text-xs font-semibold hover:border-brand-gold">S</button>
+                                <button onclick="selectDetailSize('M', this)" class="detail-size-btn border-2 border-brand-gold bg-brand-gold/10 rounded-lg w-10 h-10 text-xs font-semibold">M</button>
+                                <button onclick="selectDetailSize('L', this)" class="detail-size-btn border border-brand-border rounded-lg w-10 h-10 text-xs font-semibold hover:border-brand-gold">L</button>
+                                <button onclick="selectDetailSize('XL', this)" class="detail-size-btn border border-brand-border rounded-lg w-10 h-10 text-xs font-semibold hover:border-brand-gold">XL</button>
+                            </div>
+                        </div>
+
+                        <!-- Color swatch preview -->
+                        <div class="mt-6">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-brand-dark mb-2">Color Options</label>
+                            <div class="flex space-x-3">
+                                <div class="w-6 h-6 rounded-full bg-emerald-800 ring-2 ring-offset-2 ring-emerald-800 cursor-pointer"></div>
+                                <div class="w-6 h-6 rounded-full bg-amber-700 cursor-pointer"></div>
+                                <div class="w-6 h-6 rounded-full bg-black cursor-pointer"></div>
+                            </div>
+                        </div>
+
+                        <!-- Quantity Selector -->
+                        <div class="mt-6 flex items-center space-x-4">
+                            <label class="text-xs font-bold uppercase tracking-wider text-brand-dark">Quantity</label>
+                            <div class="flex items-center border border-brand-border rounded-lg overflow-hidden bg-brand-sand">
+                                <button onclick="adjustDetailQty(-1)" class="px-3 py-1 font-bold text-brand-dark hover:bg-brand-gold/20">-</button>
+                                <span id="detailQty" class="px-4 py-1 text-sm font-semibold">1</span>
+                                <button onclick="adjustDetailQty(1)" class="px-3 py-1 font-bold text-brand-dark hover:bg-brand-gold/20">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="space-y-3 pt-4 border-t border-brand-border">
+                        <div class="grid grid-cols-2 gap-4">
+                            <button id="addToCartBtn" class="w-full bg-brand-dark text-white hover:bg-brand-gold font-medium py-3 rounded-xl transition-colors shadow-md flex justify-center items-center space-x-2">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                <span>Add To Cart</span>
+                            </button>
+                            <button id="buyNowBtn" class="w-full bg-brand-gold text-white hover:bg-brand-dark font-medium py-3 rounded-xl transition-colors shadow-md">
+                                Buy Now
+                            </button>
+                        </div>
+
+                        <!-- Trust Badges -->
+                        <div class="bg-brand-sand/60 p-4 rounded-xl text-xs space-y-2 text-brand-grayMuted mt-4">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-truck text-brand-gold"></i>
+                                <span>Fast Delivery across Greater Accra & Nationwide</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-money-bill-transfer text-brand-gold"></i>
+                                <span>Pay with MTN MoMo, Telecel Cash or Card</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-arrow-rotate-left text-brand-gold"></i>
+                                <span>7 Days Easy Return Policy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 5. CART PAGE VIEW                          -->
+        <!-- ========================================== -->
+        <section id="view-cart" class="view-section hidden py-10 max-w-5xl mx-auto px-4">
+            <h1 class="text-3xl font-bold heading-serif text-brand-dark mb-6">Your Shopping Bag</h1>
+
+            <div id="cartContent" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Cart Items List Container -->
+                <div id="cartItemsList" class="lg:col-span-2 space-y-4">
+                    <!-- Dynamic rendering -->
+                </div>
+
+                <!-- Order Summary Side Panel -->
+                <div class="bg-white p-6 rounded-2xl border border-brand-border h-fit space-y-4 shadow-sm">
+                    <h3 class="font-bold text-lg heading-serif border-b border-brand-border pb-3">Order Summary</h3>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between text-brand-grayMuted">
+                            <span>Subtotal</span>
+                            <span id="cartSubtotal" class="font-semibold text-brand-dark">GH₵ 0</span>
+                        </div>
+                        <div class="flex justify-between text-brand-grayMuted">
+                            <span>Nationwide Delivery Fee</span>
+                            <span id="cartDeliveryFee" class="font-semibold text-brand-dark">GH₵ 20</span>
+                        </div>
+                        <div class="border-t border-brand-border pt-3 flex justify-between font-bold text-base text-brand-dark">
+                            <span>Total</span>
+                            <span id="cartTotal" class="text-brand-gold text-xl">GH₵ 20</span>
+                        </div>
+                    </div>
+
+                    <button onclick="navigateTo('checkout')" class="w-full bg-brand-dark text-white hover:bg-brand-gold py-3.5 rounded-xl font-medium transition-colors shadow-lg flex justify-center items-center space-x-2">
+                        <span>Proceed to Checkout</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                    
+                    <button onclick="navigateTo('shop')" class="w-full text-center text-xs font-semibold text-brand-grayMuted hover:text-brand-dark">
+                        ← Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 6. CHECKOUT & PAYMENT PAGE VIEW           -->
+        <!-- ========================================== -->
+        <section id="view-checkout" class="view-section hidden py-10 max-w-5xl mx-auto px-4">
+            <h1 class="text-3xl font-bold heading-serif text-brand-dark mb-6">Checkout</h1>
+
+            <form id="checkoutForm" onsubmit="handlePlaceOrder(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- Delivery Information -->
+                    <div class="bg-white p-6 rounded-2xl border border-brand-border shadow-sm space-y-4">
+                        <h3 class="font-bold text-lg heading-serif text-brand-dark border-b border-brand-border pb-2">1. Delivery Information</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Full Name *</label>
+                                <input type="text" id="custName" required placeholder="e.g. Ama Mensah" class="w-full border border-brand-border rounded-xl p-2.5 text-sm focus:outline-none focus:border-brand-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Email Address *</label>
+                                <input type="email" id="custEmail" required placeholder="you@example.com" class="w-full border border-brand-border rounded-xl p-2.5 text-sm focus:outline-none focus:border-brand-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Phone Number (MoMo Enabled) *</label>
+                                <input type="tel" id="custPhone" required placeholder="024 XXX XXXX" class="w-full border border-brand-border rounded-xl p-2.5 text-sm focus:outline-none focus:border-brand-gold">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Delivery Address *</label>
+                                <input type="text" id="custAddress" required placeholder="Street Name, House No., Landmark" class="w-full border border-brand-border rounded-xl p-2.5 text-sm focus:outline-none focus:border-brand-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Region *</label>
+                                <select id="custRegion" class="w-full border border-brand-border rounded-xl p-2.5 text-sm focus:outline-none focus:border-brand-gold bg-white">
+                                    <option value="Greater Accra">Greater Accra</option>
+                                    <option value="Ashanti">Ashanti</option>
+                                    <option value="Central">Central</option>
+                                    <option value="Western">Western</option>
+                                    <option value="Eastern">Eastern</option>
+                                    <option value="Northern">Northern</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">City / Town *</label>
+                                <input type="text" id="custCity" required placeholder="e.g. Accra, Kumasi" class="w-full border border-brand-border rounded-xl p-2.5 text-sm focus:outline-none focus:border-brand-gold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Selection -->
+                    <div class="bg-white p-6 rounded-2xl border border-brand-border shadow-sm space-y-4">
+                        <h3 class="font-bold text-lg heading-serif text-brand-dark border-b border-brand-border pb-2">2. Payment Method</h3>
+                        <div class="flex items-center space-x-3 p-4 border border-brand-gold rounded-xl bg-brand-sand/30">
+                            <i class="fa-solid fa-lock text-brand-gold"></i>
+                            <div>
+                                <p class="font-bold text-sm text-brand-dark">Secure checkout with Paystack</p>
+                                <p class="text-xs text-brand-grayMuted">Pay with Ghana Mobile Money, card or other available methods.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Checkout Summary Side Box -->
+                <div class="bg-white p-6 rounded-2xl border border-brand-border h-fit space-y-4 shadow-sm">
+                    <h3 class="font-bold text-lg heading-serif border-b border-brand-border pb-3">Pay Summary</h3>
+                    
+                    <div id="checkoutSummaryItems" class="space-y-2 text-xs divide-y divide-brand-border/50">
+                        <!-- Dynamic items -->
+                    </div>
+
+                    <div class="border-t border-brand-border pt-3 space-y-2 text-sm">
+                        <div class="flex justify-between text-brand-grayMuted">
+                            <span>Subtotal</span>
+                            <span id="coSubtotal">GH₵ 0</span>
+                        </div>
+                        <div class="flex justify-between text-brand-grayMuted">
+                            <span>Delivery Fee</span>
+                            <span id="coDelivery">GH₵ 20</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-brand-dark text-base border-t border-brand-border pt-2">
+                            <span>Total Payable</span>
+                            <span id="coTotal" class="text-brand-gold text-xl">GH₵ 20</span>
+                        </div>
+                    </div>
+
+                    <button id="placeOrderButton" type="submit" class="w-full bg-brand-gold hover:bg-brand-dark text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg">
+                        Continue to Paystack
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 7. ORDER SUCCESS / CONFIRMATION VIEW       -->
+        <!-- ========================================== -->
+        <section id="view-success" class="view-section hidden py-16 max-w-xl mx-auto px-4 text-center">
+            <div class="bg-white p-8 rounded-3xl border border-brand-border shadow-md space-y-6">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                
+                <div>
+                    <h1 class="text-2xl font-bold heading-serif text-brand-dark">Order Placed Successfully!</h1>
+                    <p class="text-xs text-brand-grayMuted mt-1">Thank you for shopping with Branded Fits. Your order is being processed.</p>
+                </div>
+
+                <div class="bg-brand-sand/50 p-4 rounded-xl text-left text-xs space-y-2 font-mono">
+                    <div class="flex justify-between">
+                        <span class="text-brand-grayMuted">Order Number:</span>
+                        <span id="succOrderNo" class="font-bold text-brand-dark">#BF123456</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-brand-grayMuted">Total Paid:</span>
+                        <span id="succAmount" class="font-bold text-brand-gold">GH₵ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-brand-grayMuted">Payment Method:</span>
+                        <span id="succPayment">Mobile Money (MoMo)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-brand-grayMuted">Estimated Delivery:</span>
+                        <span class="font-bold text-emerald-700">2 - 3 Business Days</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="navigateTo('orders')" class="w-full bg-brand-dark text-white hover:bg-brand-gold py-3 rounded-xl text-xs font-semibold transition-colors">
+                        View My Orders
+                    </button>
+                    <button onclick="navigateTo('shop')" class="w-full border border-brand-border hover:bg-brand-sand py-3 rounded-xl text-xs font-semibold transition-colors">
+                        Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 8. MY ACCOUNT / ORDERS VIEW                -->
+        <!-- ========================================== -->
+        <section id="view-orders" class="view-section hidden py-10 max-w-5xl mx-auto px-4">
+            <h1 class="text-3xl font-bold heading-serif text-brand-dark mb-6">My Orders & Purchases</h1>
+
+            <div class="bg-white rounded-2xl border border-brand-border shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-brand-sand text-xs uppercase text-brand-dark font-bold border-b border-brand-border">
+                            <tr>
+                                <th class="p-4">Order ID</th>
+                                <th class="p-4">Date</th>
+                                <th class="p-4">Delivery To</th>
+                                <th class="p-4">Amount</th>
+                                <th class="p-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userOrdersTable" class="divide-y divide-brand-border">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 9. ADMIN DASHBOARD (OWNER ONLY VIEW)       -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="view-section hidden py-8 max-w-7xl mx-auto px-4">
+            <div id="adminLoginPanel" class="max-w-md mx-auto bg-white p-8 rounded-2xl border border-brand-border shadow-sm">
+                <h1 class="text-3xl font-bold heading-serif text-brand-dark mb-2">Owner Login</h1>
+                <p class="text-sm text-brand-grayMuted mb-6">Enter your owner token to access the dashboard.</p>
+                <form id="adminLoginForm" onsubmit="handleOwnerLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="ownerToken" class="block text-sm font-semibold text-brand-dark mb-2">Owner token</label>
+                        <input id="ownerToken" name="token" type="password" inputmode="numeric" autocomplete="current-password" required class="w-full border border-brand-border rounded-lg p-3 text-sm focus:outline-none focus:border-brand-gold">
+                    </div>
+                    <p id="adminLoginError" role="alert" class="hidden text-sm text-red-600"></p>
+                    <button id="adminLoginButton" type="submit" class="w-full bg-brand-dark text-white hover:bg-brand-gold font-bold py-3 rounded-xl text-sm transition-colors">
+                        Continue to dashboard
+                    </button>
+                </form>
+            </div>
+
+            <div id="adminDashboardContent" class="hidden">
+                <div class="flex justify-between items-center mb-8 border-b border-brand-border pb-4">
+                    <div>
+                        <h1 class="text-3xl font-bold heading-serif text-brand-dark">Owner Dashboard</h1>
+                        <p class="text-xs text-brand-grayMuted">Private store management & live inventory control</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="bg-brand-sand text-brand-dark border border-brand-gold/40 text-xs font-mono font-bold px-3 py-1.5 rounded-full">Owner Mode Active</span>
+                        <button type="button" onclick="handleOwnerLogout()" class="text-xs font-semibold text-brand-grayMuted hover:text-brand-dark">Log out</button>
+                    </div>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <button type="button" onclick="openAdminMetric('orders')" class="bg-white p-5 rounded-2xl border border-brand-border shadow-sm text-left hover:border-brand-gold hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-gold transition-all">
+                    <span class="text-xs font-bold text-brand-grayMuted uppercase">Total Orders</span>
+                    <span id="adminStatOrders" class="block text-3xl font-bold text-brand-dark mt-1">0</span>
+                </button>
+                <button type="button" onclick="openAdminMetric('revenue')" class="bg-white p-5 rounded-2xl border border-brand-border shadow-sm text-left hover:border-brand-gold hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-gold transition-all">
+                    <span class="text-xs font-bold text-brand-grayMuted uppercase">Total Revenue</span>
+                    <span id="adminStatRevenue" class="block text-3xl font-bold text-brand-gold mt-1">GH₵ 0</span>
+                </button>
+                <button type="button" onclick="openAdminMetric('pending')" class="bg-white p-5 rounded-2xl border border-brand-border shadow-sm text-left hover:border-brand-gold hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-gold transition-all">
+                    <span class="text-xs font-bold text-brand-grayMuted uppercase">Pending Orders</span>
+                    <span id="adminStatPending" class="block text-3xl font-bold text-amber-600 mt-1">0</span>
+                </button>
+                <button type="button" onclick="openAdminMetric('products')" class="bg-white p-5 rounded-2xl border border-brand-border shadow-sm text-left hover:border-brand-gold hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-gold transition-all">
+                    <span class="text-xs font-bold text-brand-grayMuted uppercase">Active Products</span>
+                    <span id="adminStatProducts" class="block text-3xl font-bold text-brand-dark mt-1">0</span>
+                </button>
+                </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Add Product Form -->
+                <div class="bg-white p-6 rounded-2xl border border-brand-border shadow-sm h-fit space-y-4">
+                    <h3 class="font-bold text-lg heading-serif border-b border-brand-border pb-2">Upload New Product</h3>
+                    <form id="addProductForm" onsubmit="handleAddProduct(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Product Title</label>
+                            <input type="text" id="newTitle" required placeholder="e.g. Linen Co-ord Set" class="w-full border border-brand-border rounded-lg p-2 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Price (GH₵)</label>
+                                <input type="number" id="newPrice" required placeholder="200" class="w-full border border-brand-border rounded-lg p-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Category</label>
+                                <select id="newCategory" class="w-full border border-brand-border rounded-lg p-2 text-xs bg-white">
+                                    <option value="Office Trousers">Office Trousers</option>
+                                    <option value="Jeans">Jeans</option>
+                                    <option value="Caps">Caps</option>
+                                    <option value="Shirts">Shirts</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Product Image</label>
+                            <input type="file" id="newImageFile" accept="image/*" class="w-full border border-brand-border rounded-lg p-2 text-xs">
+                            <p class="text-[11px] text-brand-grayMuted mt-1">Choose an image to upload to Cloudinary, or paste an image URL below.</p>
+                            <input type="url" id="newImg" placeholder="https://..." class="w-full border border-brand-border rounded-lg p-2 text-xs mt-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-brand-grayMuted mb-1">Description</label>
+                            <textarea id="newDesc" rows="2" placeholder="Item details..." class="w-full border border-brand-border rounded-lg p-2 text-xs"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-brand-dark text-white hover:bg-brand-gold font-bold py-2.5 rounded-xl text-xs transition-colors">
+                            + Add Product to Store
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Admin Orders and Inventory -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Manage Inventory -->
+                    <div id="adminInventorySection" class="bg-white p-6 rounded-2xl border border-brand-border shadow-sm">
+                        <h3 class="font-bold text-lg heading-serif mb-4">Store Inventory</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-brand-sand text-brand-dark font-bold uppercase border-b border-brand-border">
+                                    <tr>
+                                        <th class="p-3">Product</th>
+                                        <th class="p-3">Category</th>
+                                        <th class="p-3">Price</th>
+                                        <th class="p-3 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminProductsTable" class="divide-y divide-brand-border">
+                                    <!-- Dynamic product rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Manage Store Orders -->
+                    <div id="adminOrdersSection" class="bg-white p-6 rounded-2xl border border-brand-border shadow-sm">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <h3 class="font-bold text-lg heading-serif">Customer Orders Management</h3>
+                            <button id="adminOrderFilterReset" type="button" onclick="setAdminOrderFilter('all')" class="hidden text-xs font-semibold text-brand-gold hover:underline">Show all orders</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-brand-sand text-brand-dark font-bold uppercase border-b border-brand-border">
+                                    <tr>
+                                        <th class="p-3">Order ID</th>
+                                        <th class="p-3">Customer</th>
+                                        <th class="p-3">Amount</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3 text-right">Update Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminOrdersTable" class="divide-y divide-brand-border">
+                                    <!-- Dynamic order rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <section id="view-about" class="view-section {% if initial_view != 'about' %}hidden{% endif %}">
+            <section class="info-hero py-20 sm:py-28">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-brand-gold mb-4">Our Story</p>
+                    <h1 class="heading-serif text-4xl sm:text-6xl font-bold text-brand-dark mb-6">Style that feels like you.</h1>
+                    <p class="max-w-2xl mx-auto text-lg leading-relaxed text-brand-grayMuted">Branded Fits is a Ghanaian fashion boutique bringing together thoughtful style, quality pieces, and looks for every mood.</p>
+                </div>
+            </section>
+            <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="info-story-image rounded-2xl min-h-72" role="img" aria-label="A curated fashion look"></div>
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-brand-gold mb-3">Look Good · Feel Good · Repeat</p>
+                        <h2 class="heading-serif text-3xl font-bold mb-5">Fashion for your everyday</h2>
+                        <p class="text-brand-grayMuted leading-relaxed mb-4">We believe getting dressed should feel easy and confidence-boosting. From polished pieces to relaxed favourites, our collection is chosen to help you make every look your own.</p>
+                        <p class="text-brand-grayMuted leading-relaxed">Based in Accra, we bring contemporary fashion to customers across Ghana with nationwide delivery.</p>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section id="view-contact" class="view-section {% if initial_view != 'contact' %}hidden{% endif %}">
+            <section class="info-hero py-20 sm:py-28">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-brand-gold mb-4">We’re here to help</p>
+                    <h1 class="heading-serif text-4xl sm:text-6xl font-bold text-brand-dark mb-6">Get in touch.</h1>
+                    <p class="max-w-2xl mx-auto text-lg leading-relaxed text-brand-grayMuted">Questions about an outfit, your order, or delivery? Reach out using the contact details below and our team will be happy to help.</p>
+                </div>
+            </section>
+            <section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 pb-20">
+                <div class="grid sm:grid-cols-3 gap-5">
+                    <a href="tel:+233551234567" class="contact-card">
+                        <span class="contact-icon"><i class="fa-solid fa-phone"></i></span>
+                        <h2 class="heading-serif text-xl font-bold mb-2">Call us</h2>
+                        <p class="text-brand-grayMuted">+233 55 123 4567</p>
+                    </a>
+                    <a href="mailto:orders@brandedfits.com" class="contact-card">
+                        <span class="contact-icon"><i class="fa-solid fa-envelope"></i></span>
+                        <h2 class="heading-serif text-xl font-bold mb-2">Email us</h2>
+                        <p class="text-brand-grayMuted break-all">orders@brandedfits.com</p>
+                    </a>
+                    <div class="contact-card">
+                        <span class="contact-icon"><i class="fa-solid fa-location-dot"></i></span>
+                        <h2 class="heading-serif text-xl font-bold mb-2">Find us</h2>
+                        <p class="text-brand-grayMuted">Accra, Greater Accra Region, Ghana</p>
+                    </div>
+                </div>
+                <p class="text-center text-sm text-brand-grayMuted mt-8">We deliver nationwide across Ghana.</p>
+            </section>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-dark text-white pt-12 pb-8 border-t border-brand-gold/20 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div id="about-section" class="space-y-3 scroll-mt-24">
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 border border-brand-gold rounded-full flex items-center justify-center bg-brand-charcoal">
+                        <i class="fa-solid fa-shirt text-brand-gold text-xs"></i>
+                    </div>
+                    <span class="text-lg font-bold tracking-widest heading-serif">BRANDED FITS</span>
+                </div>
+                <p class="text-xs text-gray-400">Trendy outfits for every mood. Premium quality Ghanaian fashion boutique providing nationwide delivery.</p>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-sm text-brand-gold mb-3 uppercase tracking-wider">Quick Links</h4>
+                <ul class="space-y-2 text-xs text-gray-300">
+                    <li><button onclick="navigateTo('home')" class="hover:text-brand-gold">Home</button></li>
+                    <li><button onclick="navigateTo('shop')" class="hover:text-brand-gold">Shop All Outfits</button></li>
+                    <li><button onclick="navigateTo('about')" class="hover:text-brand-gold">About</button></li>
+                    <li><button onclick="navigateTo('contact')" class="hover:text-brand-gold">Contact</button></li>
+                    <li><button onclick="navigateTo('orders')" class="hover:text-brand-gold">My Orders</button></li>
+                    <li><button onclick="navigateTo('admin')" class="hover:text-brand-gold">Owner Portal</button></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-sm text-brand-gold mb-3 uppercase tracking-wider">Accepted Payments</h4>
+                <div class="space-y-2 text-xs text-gray-300">
+                    <p><i class="fa-solid fa-mobile-screen text-brand-gold mr-2"></i>MTN Mobile Money (MoMo)</p>
+                    <p><i class="fa-solid fa-mobile-screen text-brand-gold mr-2"></i>Telecel Cash & AT Money</p>
+                    <p><i class="fa-solid fa-credit-card text-brand-gold mr-2"></i>Bank Transfers & Cards</p>
+                </div>
+            </div>
+
+            <div id="contact-section" class="scroll-mt-24">
+                <h4 class="font-bold text-sm text-brand-gold mb-3 uppercase tracking-wider">Contact & Location</h4>
+                <p class="text-xs text-gray-300 leading-relaxed">
+                    Accra, Greater Accra Region, Ghana <br>
+                    Phone: +233 55 123 4567 <br>
+                    Email: orders@brandedfits.com
+                </p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 mt-8 pt-6 border-t border-gray-800 text-center text-xs text-gray-500">
+            &copy; 2026 BRANDED FITS Ghana. All Rights Reserved. Look Good · Feel Good · Repeat.
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // INITIAL SAMPLE PRODUCT DATA MATCHING THE BRAND BOARD
+        const PAYSTACK_PUBLIC_KEY = JSON.parse(document.querySelector('meta[name="paystack-public-key"]').content);
+
+        const initialProducts = [
+            {
+                id: 'p1',
+                title: 'Elegant Midi Dress',
+                price: 180,
+                category: 'Dresses',
+                image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&q=80&w=600',
+                desc: 'This elegant midi dress is perfect for casual outings, date nights or special occasions. Made with high-quality fabric for ultimate comfort.'
+            },
+            {
+                id: 'p2',
+                title: 'Casual Co-ord Set',
+                price: 160,
+                category: 'Co-ords',
+                image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=600',
+                desc: 'Chic two-piece co-ord set designed to keep you stylish and comfortable throughout the day.'
+            },
+            {
+                id: 'p3',
+                title: 'White Top & Pants',
+                price: 190,
+                category: 'Co-ords',
+                image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=600',
+                desc: 'Crisp white two-piece ensemble offering a sharp, modern fashion silhouette.'
+            },
+            {
+                id: 'p4',
+                title: 'Bodycon Dress',
+                price: 170,
+                category: 'Dresses',
+                image: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&q=80&w=600',
+                desc: 'Flattering bodycon dress tailored to enhance curves while ensuring total ease of movement.'
+            },
+            {
+                id: 'p5',
+                title: 'Classic Blazer Set',
+                price: 250,
+                category: 'Co-ords',
+                image: 'https://images.unsplash.com/photo-1548624313-0396c75e4b1a?auto=format&fit=crop&q=80&w=600',
+                desc: 'Sophisticated power blazer set suitable for business meetings or sleek evening wear.'
+            },
+            {
+                id: 'p6',
+                title: 'Sleek Jumpsuit',
+                price: 200,
+                category: 'Jumpsuits',
+                image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=600',
+                desc: 'One-piece trendy jumpsuit featuring tailored waistline and breathable fabric.'
+            }
+        ];
+
+        // INITIAL DEMO ORDERS
+        const initialOrders = [
+            { id: '#BF123456', date: '12 May 2026', customer: 'Eulalia Anno-Agwei', amount: 360, status: 'Processing', delivery: 'Accra, Greater Accra' },
+            { id: '#BF123455', date: '8 May 2026', customer: 'Kofi Mensah', amount: 220, status: 'Shipped', delivery: 'Kumasi, Ashanti' },
+            { id: '#BF123454', date: '3 May 2026', customer: 'Ama Serwaa', amount: 160, status: 'Delivered', delivery: 'Tema, Greater Accra' }
+        ];
+
+        // APP STATE (PERFORM LOCALSTORAGE LOAD/SAVE)
+        let products = JSON.parse(localStorage.getItem('bf_products')) || initialProducts;
+        let orders = JSON.parse(localStorage.getItem('bf_orders')) || initialOrders;
+        let adminOrders = [];
+        let adminDashboardStats = null;
+        let isOwnerAuthenticated = false;
+        let cart = JSON.parse(localStorage.getItem('bf_cart')) || [
+            { product: initialProducts[0], size: 'M', qty: 1 },
+            { product: initialProducts[1], size: 'M', qty: 1 }
+        ];
+        let wishlist = JSON.parse(localStorage.getItem('bf_wishlist')) || [];
+        let wishlistHasChanged = false;
+        
+        let selectedProductForDetail = null;
+        let activeDetailSize = 'M';
+        let detailQuantity = 1;
+        let selectedSizeFilter = null;
+        let adminOrderStatusFilter = 'all';
+
+        // ON LOAD INITIALIZATION
+        window.addEventListener('DOMContentLoaded', async () => {
+            navigateTo('{{ initial_view|default("home") }}');
+            await loadProductsFromStore();
+            renderFeaturedGrid();
+            renderShopGrid();
+            updateWishlistUI();
+            updateCartUI();
+            renderUserOrdersTable();
+            renderAdminTables();
+            updateAdminStats();
+            completePaystackReturn();
+            window.setInterval(() => {
+                if (isOwnerAuthenticated && !document.getElementById('view-admin').classList.contains('hidden')) {
+                    loadAdminDashboardData();
+                }
+            }, 30000);
+        });
+
+        function setOwnerDashboardAccess(authenticated) {
+            isOwnerAuthenticated = authenticated;
+            document.getElementById('adminLoginPanel').classList.toggle('hidden', authenticated);
+            document.getElementById('adminDashboardContent').classList.toggle('hidden', !authenticated);
+        }
+
+        async function openOwnerDashboard() {
+            try {
+                const response = await fetch('/api/admin/session');
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Owner login status could not be checked.');
+                }
+
+                setOwnerDashboardAccess(result.authenticated === true);
+                if (isOwnerAuthenticated) {
+                    await loadProductsFromStore();
+                    await loadAdminDashboardData();
+                }
+            } catch (error) {
+                setOwnerDashboardAccess(false);
+                console.error('Unable to check owner login status:', error);
+                showToast(`Owner login status could not be checked: ${error.message}`);
+            }
+        }
+
+        async function handleOwnerLogin(event) {
+            event.preventDefault();
+            const form = document.getElementById('adminLoginForm');
+            const button = document.getElementById('adminLoginButton');
+            const errorMessage = document.getElementById('adminLoginError');
+            errorMessage.classList.add('hidden');
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: form.elements.token.value })
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Owner login failed.');
+                }
+
+                form.reset();
+                setOwnerDashboardAccess(true);
+                await loadProductsFromStore();
+                await loadAdminDashboardData();
+            } catch (error) {
+                errorMessage.textContent = error.message;
+                errorMessage.classList.remove('hidden');
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function handleOwnerLogout() {
+            try {
+                const response = await fetch('/api/admin/logout', { method: 'POST' });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Owner logout failed.');
+                }
+
+                setOwnerDashboardAccess(false);
+                document.getElementById('adminLoginForm').reset();
+            } catch (error) {
+                console.error('Unable to log out of the owner dashboard:', error);
+                showToast(`Owner logout failed: ${error.message}`);
+            }
+        }
+
+        async function loadAdminDashboardData() {
+            if (!isOwnerAuthenticated) return;
+
+            try {
+                const response = await fetch('/api/admin/dashboard');
+                const dashboard = await response.json();
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        setOwnerDashboardAccess(false);
+                        return;
+                    }
+                    throw new Error(dashboard.error || 'Dashboard data could not be loaded.');
+                }
+                if (!dashboard.stats || !Array.isArray(dashboard.orders)) {
+                    throw new Error('The dashboard returned invalid data.');
+                }
+
+                adminDashboardStats = dashboard.stats;
+                adminOrders = dashboard.orders.map(order => ({
+                    ...order,
+                    id: `#BF${String(order.id).padStart(6, '0')}`,
+                    amount: Number(order.amount)
+                }));
+                updateAdminStats();
+                renderAdminTables();
+            } catch (error) {
+                console.error('Unable to load owner dashboard data:', error);
+                showToast(`Dashboard data could not be refreshed: ${error.message}`);
+            }
+        }
+
+        async function loadProductsFromStore() {
+            const cachedProducts = products;
+            const demoProductIds = new Set(initialProducts.map(product => String(product.id)));
+
+            try {
+                const response = await fetch('/api/products');
+                const storedProducts = await response.json();
+                if (!response.ok) {
+                    throw new Error(storedProducts.error || 'The product database could not be loaded.');
+                }
+                if (!Array.isArray(storedProducts)) {
+                    throw new Error('The product database returned an invalid response.');
+                }
+
+                for (const cachedProduct of cachedProducts) {
+                    if (demoProductIds.has(String(cachedProduct.id))) continue;
+                    if (!isOwnerAuthenticated) continue;
+                    const alreadyStored = storedProducts.some(product =>
+                        String(product.id) === String(cachedProduct.id)
+                        || (product.name === cachedProduct.title && product.image === cachedProduct.image)
+                    );
+                    if (alreadyStored) continue;
+
+                    const saveResponse = await fetch('/api/products', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: cachedProduct.title,
+                            price: cachedProduct.price,
+                            category: cachedProduct.category,
+                            image: cachedProduct.image,
+                            description: cachedProduct.desc || ''
+                        })
+                    });
+                    const savedProduct = await saveResponse.json();
+                    if (!saveResponse.ok) {
+                        throw new Error(savedProduct.error || `Could not restore ${cachedProduct.title} to the product database.`);
+                    }
+                    storedProducts.push(savedProduct);
+                }
+
+                products = [
+                    ...initialProducts,
+                    ...storedProducts.map(product => ({
+                        id: String(product.id),
+                        title: product.name,
+                        price: product.price,
+                        category: product.category,
+                        image: product.image,
+                        desc: product.description || ''
+                    }))
+                ];
+                saveState();
+            } catch (error) {
+                console.error('Unable to load products from the store database:', error);
+                products = cachedProducts;
+                showToast(`Saved products could not be synced: ${error.message}`);
+            }
+        }
+
+        // SAVE STATE TO LOCALSTORAGE
+        function saveState() {
+            localStorage.setItem('bf_products', JSON.stringify(products));
+            localStorage.setItem('bf_orders', JSON.stringify(orders));
+            localStorage.setItem('bf_cart', JSON.stringify(cart));
+            localStorage.setItem('bf_wishlist', JSON.stringify(wishlist));
+        }
+
+        // VIEW NAVIGATION CONTROLLER
+        function navigateTo(viewId, updateHistory = true) {
+            const viewPaths = { about: '/about', contact: '/contact' };
+            const nextPath = viewPaths[viewId] || '/';
+            if (updateHistory && window.location.pathname !== nextPath) {
+                window.history.pushState({ viewId }, '', nextPath);
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            
+            // Show requested view
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) {
+                target.classList.remove('hidden');
+                document.body.classList.toggle('home-page', ['home', 'about', 'contact'].includes(viewId));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Update Nav Active Styling
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-nav'));
+            const activeNavBtn = document.getElementById(`nav-${viewId}`);
+            if (activeNavBtn) activeNavBtn.classList.add('active-nav');
+
+            if (viewId === 'wishlist') renderWishlist();
+            if (viewId === 'admin') {
+                if (isOwnerAuthenticated) {
+                    loadAdminDashboardData();
+                } else {
+                    openOwnerDashboard();
+                }
+            }
+        }
+
+        window.addEventListener('popstate', event => {
+            const pathViews = { '/about': 'about', '/contact': 'contact' };
+            navigateTo(event.state?.viewId || pathViews[window.location.pathname] || 'home', false);
+        });
+
+        function navigateToSection(sectionId) {
+            navigateTo('home');
+            document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // SHOW TOAST NOTIFICATION
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function toggleWishlist(productId) {
+            const product = products.find(item => item.id === productId);
+            if (!product) return;
+
+            wishlistHasChanged = true;
+            const wishlistIndex = wishlist.indexOf(productId);
+            if (wishlistIndex === -1) {
+                wishlist.push(productId);
+                showToast(`${product.title} added to your wishlist`);
+            } else {
+                wishlist.splice(wishlistIndex, 1);
+                showToast(`${product.title} removed from your wishlist`);
+            }
+
+            saveState();
+            updateWishlistUI();
+            if (!document.getElementById('view-wishlist').classList.contains('hidden')) {
+                renderWishlist();
+            }
+        }
+
+        function updateWishlistUI() {
+            const count = document.getElementById('wishlistCount');
+            const showDefaultCount = wishlist.length === 0 && !wishlistHasChanged;
+            count.innerText = showDefaultCount ? '3' : wishlist.length;
+            count.classList.toggle('hidden', wishlist.length === 0 && !showDefaultCount);
+
+            document.querySelectorAll('[data-wishlist-product-id]').forEach(button => {
+                const isSaved = wishlist.includes(button.dataset.wishlistProductId);
+                button.setAttribute('aria-pressed', String(isSaved));
+                button.setAttribute('aria-label', isSaved ? 'Remove from wishlist' : 'Add to wishlist');
+                button.classList.toggle('text-red-500', isSaved);
+                button.classList.toggle('text-brand-dark', !isSaved);
+                const icon = button.querySelector('i');
+                icon.classList.toggle('fa-solid', isSaved);
+                icon.classList.toggle('fa-regular', !isSaved);
+            });
+        }
+
+        function renderWishlist() {
+            const savedProducts = products.filter(product => wishlist.includes(product.id));
+            renderShopGrid(savedProducts, 'wishlistGrid');
+        }
+
+        // RENDER FEATURED GRID
+        function renderFeaturedGrid() {
+            const grid = document.getElementById('featuredGrid');
+            grid.innerHTML = products.slice(0, 4).map(p => `
+                <div class="bg-white rounded-2xl border border-brand-border overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
+                    <div class="relative aspect-[3/4] bg-brand-sand overflow-hidden">
+                        <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <button onclick="toggleWishlist('${p.id}')" data-wishlist-product-id="${p.id}" aria-label="Add to wishlist" aria-pressed="false" class="absolute top-3 right-3 w-8 h-8 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center text-brand-dark hover:text-red-500 transition-colors">
+                            <i class="fa-regular fa-heart text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <h4 class="font-bold text-sm text-brand-dark truncate">${p.title}</h4>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-brand-gold text-sm">GH₵ ${p.price}</span>
+                            <button onclick="openProductDetail('${p.id}')" class="text-xs bg-brand-sand hover:bg-brand-dark hover:text-white px-3 py-1.5 rounded-lg font-semibold transition-colors">
+                                View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            updateWishlistUI();
+        }
+
+        // RENDER SHOP GRID & FILTERING
+        function renderShopGrid(itemsToRender = products, gridId = 'shopGrid') {
+            const grid = document.getElementById(gridId);
+            if (itemsToRender.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-brand-grayMuted">
+                        <i class="fa-${gridId === 'wishlistGrid' ? 'regular fa-heart' : 'solid fa-shirt'} text-4xl mb-2 text-brand-border"></i>
+                        <p>${gridId === 'wishlistGrid' ? 'Your wishlist is empty. Save outfits you love to find them here.' : 'No outfits match your filter criteria.'}</p>
+                        ${gridId === 'wishlistGrid' ? '<button onclick="navigateTo(\'shop\')" class="mt-4 bg-brand-dark text-white px-5 py-2 rounded-lg text-xs font-semibold">Explore Outfits</button>' : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = itemsToRender.map(p => `
+                <div class="bg-white rounded-2xl border border-brand-border overflow-hidden group shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="relative aspect-[3/4] bg-brand-sand overflow-hidden cursor-pointer" onclick="openProductDetail('${p.id}')">
+                        <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <button onclick="event.stopPropagation(); toggleWishlist('${p.id}')" data-wishlist-product-id="${p.id}" aria-label="Add to wishlist" aria-pressed="false" class="absolute top-3 right-3 w-8 h-8 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center text-brand-dark hover:text-red-500 transition-colors">
+                            <i class="fa-regular fa-heart text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <span class="text-[10px] uppercase font-bold text-brand-gold tracking-wider">${p.category}</span>
+                        <h4 class="font-bold text-sm text-brand-dark truncate cursor-pointer" onclick="openProductDetail('${p.id}')">${p.title}</h4>
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="font-bold text-brand-dark text-sm">GH₵ ${p.price}</span>
+                            <button onclick="quickAddToCart('${p.id}')" class="bg-brand-dark hover:bg-brand-gold text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            updateWishlistUI();
+        }
+
+        // FILTER CONTROL FUNCTIONS
+        function applyFilters() {
+            const selectedCat = document.querySelector('input[name="category"]:checked')?.value || 'all';
+            const maxPrice = parseFloat(document.getElementById('priceRange').value);
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filtered = products.filter(p => {
+                const matchCat = (selectedCat === 'all') || (p.category === selectedCat);
+                const matchPrice = p.price <= maxPrice;
+                return matchCat && matchPrice;
+            });
+
+            if (sortBy === 'price-low') {
+                filtered.sort((a,b) => a.price - b.price);
+            } else if (sortBy === 'price-high') {
+                filtered.sort((a,b) => b.price - a.price);
+            }
+
+            renderShopGrid(filtered);
+        }
+
+        function updatePriceFilter(val) {
+            document.getElementById('priceValue').innerText = `GH₵ ${val}`;
+            applyFilters();
+        }
+
+        function toggleSizeFilter(size, btn) {
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('border-brand-gold', 'bg-brand-gold/10'));
+            if (selectedSizeFilter === size) {
+                selectedSizeFilter = null;
+            } else {
+                selectedSizeFilter = size;
+                btn.classList.add('border-brand-gold', 'bg-brand-gold/10');
+            }
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.querySelector('input[value="all"]').checked = true;
+            document.getElementById('priceRange').value = 400;
+            document.getElementById('priceValue').innerText = 'GH₵ 400';
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('border-brand-gold', 'bg-brand-gold/10'));
+            selectedSizeFilter = null;
+            applyFilters();
+        }
+
+        function handleSearch(e) {
+            const query = e.target.value.toLowerCase().trim();
+            if(!query) {
+                renderShopGrid(products);
+                return;
+            }
+            navigateTo('shop');
+            const matches = products.filter(p => p.title.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+            renderShopGrid(matches);
+        }
+
+        // PRODUCT DETAIL PAGE VIEW
+        function openProductDetail(productId) {
+            selectedProductForDetail = products.find(p => p.id === productId);
+            if (!selectedProductForDetail) return;
+
+            document.getElementById('detailImg').src = selectedProductForDetail.image;
+            document.getElementById('detailCategory').innerText = selectedProductForDetail.category;
+            document.getElementById('detailTitle').innerText = selectedProductForDetail.title;
+            document.getElementById('detailPrice').innerText = `GH₵ ${selectedProductForDetail.price}`;
+            document.getElementById('detailDesc').innerText = selectedProductForDetail.desc;
+            
+            detailQuantity = 1;
+            document.getElementById('detailQty').innerText = detailQuantity;
+
+            // Wire detail action buttons
+            document.getElementById('addToCartBtn').onclick = () => {
+                addToCart(selectedProductForDetail, activeDetailSize, detailQuantity);
+            };
+
+            document.getElementById('buyNowBtn').onclick = () => {
+                addToCart(selectedProductForDetail, activeDetailSize, detailQuantity);
+                navigateTo('checkout');
+            };
+
+            navigateTo('product');
+        }
+
+        function selectDetailSize(size, el) {
+            activeDetailSize = size;
+            document.querySelectorAll('.detail-size-btn').forEach(b => b.classList.remove('border-2', 'border-brand-gold', 'bg-brand-gold/10'));
+            el.classList.add('border-2', 'border-brand-gold', 'bg-brand-gold/10');
+        }
+
+        function adjustDetailQty(delta) {
+            detailQuantity = Math.max(1, detailQuantity + delta);
+            document.getElementById('detailQty').innerText = detailQuantity;
+        }
+
+        // CART LOGIC
+        function quickAddToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) addToCart(product, 'M', 1);
+        }
+
+        function addToCart(product, size, qty) {
+            const existingIndex = cart.findIndex(item => item.product.id === product.id && item.size === size);
+            if (existingIndex > -1) {
+                cart[existingIndex].qty += qty;
+            } else {
+                cart.push({ product, size, qty });
+            }
+            saveState();
+            updateCartUI();
+            showToast(`${product.title} added to cart`);
+        }
+
+        function updateCartQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            saveState();
+            updateCartUI();
+        }
+
+        function removeCartItem(index) {
+            cart.splice(index, 1);
+            saveState();
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            // Update cart count badge
+            const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('cartCount').innerText = totalItems;
+
+            const cartList = document.getElementById('cartItemsList');
+            
+            if (cart.length === 0) {
+                cartList.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-brand-border text-center text-brand-grayMuted space-y-3">
+                        <i class="fa-solid fa-bag-shopping text-4xl text-brand-border"></i>
+                        <p>Your shopping bag is empty.</p>
+                        <button onclick="navigateTo('shop')" class="bg-brand-dark text-white px-6 py-2 rounded-xl text-xs font-semibold">
+                            Explore Outfits
+                        </button>
+                    </div>
+                `;
+                document.getElementById('cartSubtotal').innerText = 'GH₵ 0';
+                document.getElementById('cartTotal').innerText = 'GH₵ 20';
+                return;
+            }
+
+            let subtotal = 0;
+            cartList.innerHTML = cart.map((item, idx) => {
+                const itemTotal = item.product.price * item.qty;
+                subtotal += itemTotal;
+                return `
+                    <div class="bg-white p-4 rounded-2xl border border-brand-border flex items-center space-x-4 shadow-sm">
+                        <img src="${item.product.image}" alt="${item.product.title}" class="w-20 h-24 object-cover rounded-xl bg-brand-sand">
+                        <div class="flex-grow space-y-1">
+                            <h4 class="font-bold text-sm text-brand-dark">${item.product.title}</h4>
+                            <p class="text-xs text-brand-grayMuted">Size: <span class="font-semibold text-brand-dark">${item.size}</span></p>
+                            <span class="font-bold text-brand-gold text-sm block">GH₵ ${item.product.price}</span>
+                        </div>
+                        <div class="flex items-center border border-brand-border rounded-lg bg-brand-sand">
+                            <button onclick="updateCartQty(${idx}, -1)" class="px-2 py-0.5 font-bold text-xs hover:bg-brand-gold/20">-</button>
+                            <span class="px-2 text-xs font-bold">${item.qty}</span>
+                            <button onclick="updateCartQty(${idx}, 1)" class="px-2 py-0.5 font-bold text-xs hover:bg-brand-gold/20">+</button>
+                        </div>
+                        <button onclick="removeCartItem(${idx})" class="text-gray-400 hover:text-red-500 p-2">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const deliveryFee = 20;
+            const grandTotal = subtotal + deliveryFee;
+
+            document.getElementById('cartSubtotal').innerText = `GH₵ ${subtotal}`;
+            document.getElementById('cartDeliveryFee').innerText = `GH₵ ${deliveryFee}`;
+            document.getElementById('cartTotal').innerText = `GH₵ ${grandTotal}`;
+
+            // Sync checkout values
+            updateCheckoutUI(subtotal, deliveryFee, grandTotal);
+        }
+
+        function updateCheckoutUI(subtotal, deliveryFee, grandTotal) {
+            document.getElementById('coSubtotal').innerText = `GH₵ ${subtotal}`;
+            document.getElementById('coDelivery').innerText = `GH₵ ${deliveryFee}`;
+            document.getElementById('coTotal').innerText = `GH₵ ${grandTotal}`;
+
+            const summaryBox = document.getElementById('checkoutSummaryItems');
+            summaryBox.innerHTML = cart.map(i => `
+                <div class="flex justify-between py-1.5">
+                    <span>${i.product.title} (x${i.qty})</span>
+                    <span class="font-semibold">GH₵ ${i.product.price * i.qty}</span>
+                </div>
+            `).join('');
+        }
+
+        // PLACE ORDER HANDLER
+        async function handlePlaceOrder(e) {
+            e.preventDefault();
+
+            if (cart.length === 0) {
+                showToast('Your cart is empty');
+                return;
+            }
+
+            const button = document.getElementById('placeOrderButton');
+            if (!PAYSTACK_PUBLIC_KEY || typeof PaystackPop === 'undefined') {
+                showToast('Paystack checkout is not configured. Please contact the store.');
+                return;
+            }
+            button.disabled = true;
+            button.innerText = 'Connecting to Paystack...';
+
+            try {
+                const response = await fetch('/api/payments/initialize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer: {
+                            name: document.getElementById('custName').value.trim(),
+                            email: document.getElementById('custEmail').value.trim(),
+                            phone: document.getElementById('custPhone').value.trim(),
+                            address: document.getElementById('custAddress').value.trim(),
+                            city: document.getElementById('custCity').value.trim(),
+                            region: document.getElementById('custRegion').value
+                        },
+                        items: cart.map(item => ({
+                            productId: item.product.id,
+                            size: item.size,
+                            quantity: item.qty
+                        }))
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Unable to start Paystack checkout.');
+                }
+
+                let paymentVerificationInProgress = false;
+                const handler = PaystackPop.setup({
+                    key: PAYSTACK_PUBLIC_KEY,
+                    email: result.email,
+                    amount: result.amount,
+                    currency: 'GHS',
+                    ref: result.reference,
+                    metadata: {
+                        customer_name: result.metadata.customer_name,
+                        phone: result.metadata.phone,
+                        order_id: result.orderId
+                    },
+                    callback: function(payment) {
+                        paymentVerificationInProgress = true;
+                        button.innerText = 'Verifying payment...';
+                        (async function() {
+                            try {
+                                const verifiedOrder = await verifyPaystackReference(payment.reference);
+                                await completeVerifiedOrder(verifiedOrder);
+                            } catch (error) {
+                                console.error('Unable to verify Paystack payment:', error);
+                                showToast(error.message || 'Payment could not be confirmed. Please contact the store.');
+                                paymentVerificationInProgress = false;
+                                button.disabled = false;
+                                button.innerText = 'Continue to Paystack';
+                            }
+                        })();
+                    },
+                    onClose: function() {
+                        if (paymentVerificationInProgress) return;
+                        button.disabled = false;
+                        button.innerText = 'Continue to Paystack';
+                    }
+                });
+                handler.openIframe();
+            } catch (error) {
+                console.error('Unable to initialize Paystack checkout:', error);
+                showToast(error.message || 'Unable to start payment. Please try again.');
+                button.disabled = false;
+                button.innerText = 'Continue to Paystack';
+            }
+        }
+
+        async function completePaystackReturn() {
+            const params = new URLSearchParams(window.location.search);
+            const reference = params.get('reference') || params.get('trxref');
+            if (!reference) return;
+
+            window.history.replaceState({}, document.title, window.location.pathname);
+            try {
+                const result = await verifyPaystackReference(reference);
+                await completeVerifiedOrder(result);
+            } catch (error) {
+                console.error('Unable to verify Paystack payment:', error);
+                showToast(error.message || 'Payment could not be confirmed. Please contact the store.');
+                navigateTo('checkout');
+            }
+        }
+
+        async function verifyPaystackReference(reference) {
+            const response = await fetch('/api/payments/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reference })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || 'Payment could not be verified.');
+            }
+            return result;
+        }
+
+        async function completeVerifiedOrder(result) {
+            if (!orders.some(order => order.id === result.orderId)) {
+                orders.unshift({
+                    id: result.orderId,
+                    date: new Date().toLocaleDateString('en-GB', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    }),
+                    customer: result.customer,
+                    amount: Number(result.amount),
+                    status: 'Processing',
+                    delivery: result.delivery,
+                    paymentMethod: result.paymentMethod
+                });
+            }
+            cart = [];
+            saveState();
+            document.getElementById('succOrderNo').innerText = result.orderId;
+            document.getElementById('succAmount').innerText = `GH₵ ${result.amount}`;
+            document.getElementById('succPayment').innerText = result.paymentMethod;
+            updateCartUI();
+            renderUserOrdersTable();
+            renderAdminTables();
+            updateAdminStats();
+            navigateTo('success');
+        }
+
+        // MY ACCOUNT ORDERS TABLE
+        function renderUserOrdersTable() {
+            const tbody = document.getElementById('userOrdersTable');
+            if (orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-brand-grayMuted">No order history available.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = orders.map(o => `
+                <tr class="hover:bg-brand-sand/30">
+                    <td class="p-4 font-bold font-mono text-brand-dark">${o.id}</td>
+                    <td class="p-4 text-brand-grayMuted text-xs">${o.date}</td>
+                    <td class="p-4 text-xs">${o.delivery}</td>
+                    <td class="p-4 font-bold text-brand-gold">GH₵ ${o.amount}</td>
+                    <td class="p-4">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${getStatusStyle(o.status)}">
+                            ${o.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusStyle(status) {
+            switch(status) {
+                case 'Processing': return 'bg-amber-100 text-amber-800';
+                case 'Shipped': return 'bg-blue-100 text-blue-800';
+                case 'Delivered': return 'bg-emerald-100 text-emerald-800';
+                case 'Cancelled': return 'bg-red-100 text-red-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        // OWNER ADMIN DASHBOARD LOGIC
+        async function handleAddProduct(e) {
+            e.preventDefault();
+            const form = document.getElementById('addProductForm');
+            const submitButton = form.querySelector('button[type="submit"]');
+            const imageFile = document.getElementById('newImageFile').files[0];
+            const imageUrl = document.getElementById('newImg').value.trim();
+            const title = document.getElementById('newTitle').value.trim();
+            const price = parseFloat(document.getElementById('newPrice').value);
+            const category = document.getElementById('newCategory').value;
+            const desc = document.getElementById('newDesc').value || 'High-quality fashion outfit.';
+
+            if (!imageFile && !imageUrl) {
+                showToast('Choose a product image or enter an image URL.');
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = imageFile ? 'Uploading image...' : 'Adding product...';
+
+            try {
+                let image = imageUrl;
+                if (imageFile) {
+                    const formData = new FormData();
+                    formData.append('file', imageFile);
+                    formData.append('upload_preset', 'branded');
+
+                    const cloudResponse = await fetch('https://api.cloudinary.com/v1_1/upzfj7fw/image/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const cloudData = await cloudResponse.json();
+                    if (!cloudResponse.ok || !cloudData.secure_url) {
+                        throw new Error(cloudData.error?.message || 'Cloudinary did not return an image URL.');
+                    }
+                    image = cloudData.secure_url;
+                }
+
+                const response = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: title,
+                        price,
+                        category,
+                        image,
+                        description: desc
+                    })
+                });
+                const savedProduct = await response.json();
+                if (!response.ok) {
+                    throw new Error(savedProduct.error || 'The product could not be saved to the database.');
+                }
+
+                const newProd = {
+                    id: String(savedProduct.id),
+                    title: savedProduct.name,
+                    price: savedProduct.price,
+                    category: savedProduct.category,
+                    image: savedProduct.image,
+                    desc: savedProduct.description
+                };
+
+                products.unshift(newProd);
+                saveState();
+                renderFeaturedGrid();
+                renderShopGrid();
+                await loadAdminDashboardData();
+                form.reset();
+                showToast('New product added to store!');
+            } catch (error) {
+                console.error('Unable to add product:', error);
+                showToast(`Product could not be added: ${error.message}`);
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = '+ Add Product to Store';
+            }
+        }
+
+        async function deleteProduct(id) {
+            try {
+                if (/^\d+$/.test(String(id))) {
+                    const response = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        throw new Error(result.error || 'Database request failed.');
+                    }
+                }
+            } catch (error) {
+                console.error('Unable to remove product:', error);
+                showToast(`Product could not be removed: ${error.message}`);
+                return;
+            }
+
+            products = products.filter(p => p.id !== id);
+            saveState();
+            renderFeaturedGrid();
+            renderShopGrid();
+            await loadAdminDashboardData();
+            showToast('Product removed');
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            const numericOrderId = String(orderId).replace(/^#BF0*/, '');
+            try {
+                const response = await fetch(`/api/orders/${numericOrderId}/status`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Order status could not be updated.');
+                }
+
+                await loadAdminDashboardData();
+                showToast(`Order ${orderId} updated to ${newStatus}`);
+            } catch (error) {
+                console.error('Unable to update order status:', error);
+                showToast(`Order status could not be updated: ${error.message}`);
+            }
+        }
+
+        function openAdminMetric(metric) {
+            navigateTo('admin');
+
+            const targetId = metric === 'products' ? 'adminInventorySection' : 'adminOrdersSection';
+            setAdminOrderFilter(metric === 'pending' ? 'pending' : 'all');
+
+            document.getElementById(targetId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function setAdminOrderFilter(status) {
+            adminOrderStatusFilter = status;
+            renderAdminTables();
+            document.getElementById('adminOrderFilterReset').classList.toggle('hidden', status === 'all');
+        }
+
+        function renderAdminTables() {
+            // Inventory Table
+            const prodTbody = document.getElementById('adminProductsTable');
+            const inventoryProducts = products.filter(product => /^\d+$/.test(String(product.id)));
+            prodTbody.innerHTML = inventoryProducts.map(p => `
+                <tr>
+                    <td class="p-3 flex items-center space-x-2">
+                        <img src="${p.image}" class="w-8 h-10 object-cover rounded">
+                        <span class="font-bold text-brand-dark">${p.title}</span>
+                    </td>
+                    <td class="p-3 text-brand-grayMuted">${p.category}</td>
+                    <td class="p-3 font-semibold text-brand-gold">GH₵ ${p.price}</td>
+                    <td class="p-3 text-right">
+                        <button onclick="deleteProduct('${p.id}')" class="text-red-500 hover:text-red-700 font-semibold text-xs">
+                            Remove
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Admin Orders Table
+            const orderTbody = document.getElementById('adminOrdersTable');
+            const visibleOrders = adminOrderStatusFilter === 'all'
+                ? adminOrders
+                : adminOrderStatusFilter === 'pending'
+                    ? adminOrders.filter(order => !['Delivered', 'Cancelled'].includes(order.status))
+                    : adminOrders.filter(order => order.status === adminOrderStatusFilter);
+            orderTbody.innerHTML = visibleOrders.length ? visibleOrders.map(o => `
+                <tr>
+                    <td class="p-3 font-mono font-bold">${o.id}</td>
+                    <td class="p-3">${o.customer}</td>
+                    <td class="p-3 font-bold text-brand-gold">GH₵ ${o.amount}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${getStatusStyle(o.status)}">${o.status}</span>
+                    </td>
+                    <td class="p-3 text-right">
+                        <select onchange="updateOrderStatus('${o.id}', this.value)" class="border border-brand-border text-[11px] rounded p-1 bg-white">
+                            ${o.paymentStatus !== 'Paid'
+                                ? `<option value="Pending Payment" selected disabled>Pending Payment</option><option value="Cancelled" ${o.status==='Cancelled'?'selected':''}>Cancelled</option>`
+                                : `<option value="Processing" ${o.status==='Processing'?'selected':''}>Processing</option>
+                                   <option value="Shipped" ${o.status==='Shipped'?'selected':''}>Shipped</option>
+                                   <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                                   <option value="Cancelled" ${o.status==='Cancelled'?'selected':''}>Cancelled</option>`}
+                        </select>
+                    </td>
+                </tr>
+            `).join('') : `
+                <tr>
+                    <td colspan="5" class="p-4 text-center text-brand-grayMuted">
+                        ${adminOrderStatusFilter === 'pending' ? 'No pending orders.' : 'No orders found.'}
+                    </td>
+                </tr>
+            `;
+        }
+
+        function updateAdminStats() {
+            if (!adminDashboardStats) return;
+            document.getElementById('adminStatOrders').innerText = adminDashboardStats.totalOrders;
+            document.getElementById('adminStatRevenue').innerText =
+                `GH₵ ${Number(adminDashboardStats.revenue).toLocaleString()}`;
+            document.getElementById('adminStatPending').innerText = adminDashboardStats.pendingOrders;
+            document.getElementById('adminStatProducts').innerText = adminDashboardStats.activeProducts;
+        }
+
+    </script>
+
+    
+
+</body>
+</html>                                                                  
